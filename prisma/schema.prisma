@@ -48,6 +48,7 @@ enum EquipmentStatus {
   IN_REPAIR // בתיקון
   STORED // מאופסן
   MISSING // חסר
+  AT_DEPOT // בימ"ח — שייך לפלוגה אך לא נמשך מהימ"ח (מוצג באפור)
 }
 
 enum AmmoCategory {

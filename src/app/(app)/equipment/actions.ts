@@ -479,7 +479,11 @@ export async function bulkSetStatus(ids: string[], statusRaw: string): Promise<B
   const rows = await rowsOf(db, list);
   const components = rows.filter((r) => r.item.parentId);
   const noHolder = rows.filter((r) => !r.item.parentId && status === "WITH_SOLDIER" && !r.soldierId);
-  const eligible = rows.filter((r) => !r.item.parentId && (status !== "WITH_SOLDIER" || r.soldierId));
+  // "בימ\"ח" means it was never drawn — not for an item a soldier holds.
+  const held = rows.filter((r) => !r.item.parentId && status === "AT_DEPOT" && r.soldierId);
+  const eligible = rows.filter(
+    (r) => !r.item.parentId && (status !== "WITH_SOLDIER" || r.soldierId) && (status !== "AT_DEPOT" || !r.soldierId),
+  );
   const followers = await componentRowsOf(db, eligible.map((r) => r.itemId));
   const toChange = [...eligible, ...followers].filter((r) => r.status !== status);
 
@@ -503,6 +507,7 @@ export async function bulkSetStatus(ids: string[], statusRaw: string): Promise<B
   refresh();
   const skips = [
     noHolder.length ? `${noHolder.length} דולגו (ללא לוחם משויך)` : "",
+    held.length ? `${held.length} דולגו (משויכים ללוחם)` : "",
     components.length ? `${components.length} רכיבים דולגו (${COMPONENT_SKIP_NOTE})` : "",
   ].filter(Boolean);
   return {

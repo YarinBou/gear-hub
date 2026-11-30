@@ -10,6 +10,7 @@ const STATUS_COLOR: Record<EquipmentStatus, string> = {
   IN_REPAIR: "bg-warning",
   STORED: "bg-muted-foreground/50",
   MISSING: "bg-danger",
+  AT_DEPOT: "bg-muted-foreground/20",
 };
 
 export function EquipmentStatusCard({ equipment }: { equipment: DashboardData["equipment"] }) {

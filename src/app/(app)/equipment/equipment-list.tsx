@@ -13,7 +13,7 @@ import { EquipmentStatusBadge } from "@/components/equipment/status-badge";
 import { PlatoonBadge } from "@/components/platoon-badge";
 import { EQUIPMENT_STATUSES, EQUIPMENT_STATUS_LABELS } from "@/lib/constants";
 import type { PlatoonRef } from "@/lib/platoons";
-import { isStale, itemLabel } from "@/lib/equipment-rules";
+import { isInactive, isStale, itemLabel } from "@/lib/equipment-rules";
 import { cn, formatDaysAgo } from "@/lib/utils";
 import type { EquipmentListItem } from "@/lib/queries/equipment";
 import { equipmentItemHref } from "@/lib/equipment-nav";
@@ -89,7 +89,10 @@ export function EquipmentList({
           {items.map((i) => {
             const stale = isStale(i);
             return (
-              <li key={i.id} className={cn("flex items-center", selected.has(i.id) && "bg-accent/60")}>
+              <li
+                key={i.id}
+                className={cn("flex items-center", isInactive(i) && "text-muted-foreground opacity-60", selected.has(i.id) && "bg-accent/60")}
+              >
                 <label className="flex h-16 w-12 shrink-0 items-center justify-center" aria-label={`בחירת ${itemLabel(i)}`}>
                   <input
                     type="checkbox"
@@ -147,7 +150,14 @@ export function EquipmentList({
             {items.map((i) => {
               const stale = isStale(i);
               return (
-                <tr key={i.id} className={cn("hover:bg-accent/40", selected.has(i.id) && "bg-accent/60")}>
+                <tr
+                  key={i.id}
+                  className={cn(
+                    "hover:bg-accent/40",
+                    isInactive(i) && "text-muted-foreground opacity-60",
+                    selected.has(i.id) && "bg-accent/60",
+                  )}
+                >
                   <td className="ps-4">
                     <input
                       type="checkbox"

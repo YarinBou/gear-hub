@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftRight, Backpack, Boxes, CircleAlert, CircleCheck, History, Link2, PackagePlus } from "lucide-react";
+import { ArrowLeftRight, Backpack, Boxes, CircleAlert, CircleCheck, History, Link2, PackagePlus, Warehouse } from "lucide-react";
 import { companyContext } from "@/lib/context";
 import { ReadOnlyWhenClosed } from "@/components/deployment-gate";
 import { EQUIPMENT_STATUS_LABELS } from "@/lib/constants";
@@ -98,6 +98,13 @@ export default async function EquipmentItemPage({ params, searchParams }: PagePr
           </ReadOnlyWhenClosed>
         )}
       </div>
+
+      {item.status === "AT_DEPOT" && (
+        <div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
+          <Warehouse className="size-4 shrink-0" />
+          <span>הפריט שייך לפלוגה אך נמצא בימ&quot;ח — לא נמשך ואינו פעיל. בשיוך ללוחם הסטטוס יתעדכן אוטומטית ל&quot;אצל לוחם&quot;.</span>
+        </div>
+      )}
 
       {item.parent && (
         <div className="bg-accent/60 flex flex-wrap items-center gap-2 rounded-lg border px-4 py-3 text-sm">
