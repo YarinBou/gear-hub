@@ -45,7 +45,12 @@ export default async function KitPage({ params, searchParams }: PageProps<"/kits
     getSoldierOptions(),
     getSoldiersWithKit(kitNumber),
     getWeaponOptions(soldierId, kit?.personalWeaponId ?? null),
-    view.filter || view.pakal ? filteredNeighbours(kitNumber, view) : getKitNeighbours(kitNumber, platoon),
+    view.filter || view.pakal
+      ? filteredNeighbours(kitNumber, view)
+      : platoon
+        ? getKitNeighbours(kitNumber, platoon)
+        : // No filter: step through every kit number, issued or not.
+          { prev: kitNumber > 1 ? kitNumber - 1 : null, next: kitNumber < slots ? kitNumber + 1 : null },
   ]);
   const assignable = allSoldiers.filter((s) => !withKit.has(s.id));
   const isAdmin = isCompanyAdmin(user.role);
@@ -63,7 +68,7 @@ export default async function KitPage({ params, searchParams }: PageProps<"/kits
       <div className="mx-auto flex max-w-5xl flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <BackLink href={`/kits${kitViewQuery(view)}`} label="כל הערכות" />
-          {/* Walk through issued kits during a מסדר (RTL: previous is on the right) */}
+          {/* Walk through the kits (all of them, or the filtered view's) — RTL: previous is on the right */}
           <nav aria-label="מעבר בין ערכות" className="flex items-center gap-1">
             <Button asChild={!!nav.prev} variant="outline" size="sm" disabled={!nav.prev}>
               {nav.prev ? (
