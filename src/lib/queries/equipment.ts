@@ -51,15 +51,17 @@ function buildWhere(f: EquipmentFilters, now: Date, deploymentId: string | null)
   else if (f.platoonId) and.push(state({ platoonId: f.platoonId }, false));
   if (f.stale) and.push(state(staleWhere(now), false));
   if (f.noSerial) and.push({ serialNumber: null });
-  if (f.q) {
+  // Each word must match somewhere (type, serial, notes, soldier) — e.g. "M16 אילון".
+  for (const word of f.q?.split(/\s+/).filter(Boolean) ?? []) {
     and.push({
       OR: [
-        { serialNumber: { contains: f.q, mode: "insensitive" } },
-        { notes: { contains: f.q, mode: "insensitive" } },
+        { category: { name: { contains: word, mode: "insensitive" } } },
+        { serialNumber: { contains: word, mode: "insensitive" } },
+        { notes: { contains: word, mode: "insensitive" } },
         ...(deploymentId
           ? [
-              inState(deploymentId, { soldier: { name: { contains: f.q, mode: "insensitive" } } }),
-              inState(deploymentId, { soldier: { personalNumber: { contains: f.q } } }),
+              inState(deploymentId, { soldier: { name: { contains: word, mode: "insensitive" } } }),
+              inState(deploymentId, { soldier: { personalNumber: { contains: word } } }),
             ]
           : []),
       ],

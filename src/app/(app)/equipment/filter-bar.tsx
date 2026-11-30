@@ -38,7 +38,7 @@ export function FilterBar({ categories, platoons }: { categories: { id: string; 
           name="q"
           type="search"
           defaultValue={params.get("q") ?? ""}
-          placeholder='חיפוש צ / מס"ט, שם לוחם או הערה'
+          placeholder='חיפוש סוג, צ / מס"ט, שם לוחם או הערה'
           aria-label='חיפוש בצל"ם'
           className="bg-card ps-9"
           enterKeyHint="search"
