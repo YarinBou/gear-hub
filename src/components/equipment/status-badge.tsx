@@ -8,8 +8,13 @@ const VARIANT: Record<EquipmentStatus, "default" | "secondary" | "success" | "wa
   IN_REPAIR: "warning",
   STORED: "outline",
   MISSING: "danger",
+  AT_DEPOT: "outline",
 };
 
 export function EquipmentStatusBadge({ status }: { status: EquipmentStatus }) {
-  return <Badge variant={VARIANT[status]}>{EQUIPMENT_STATUS_LABELS[status]}</Badge>;
+  return (
+    <Badge variant={VARIANT[status]} className={status === "AT_DEPOT" ? "text-muted-foreground border-dashed" : undefined}>
+      {EQUIPMENT_STATUS_LABELS[status]}
+    </Badge>
+  );
 }

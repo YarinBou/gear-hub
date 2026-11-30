@@ -24,7 +24,7 @@ export type StartMode = "copy" | "empty";
 export class DeploymentError extends Error {}
 
 /** Conditions of the item itself, kept even when starting empty. */
-const PHYSICAL_STATUSES: EquipmentStatus[] = ["MISSING", "IN_REPAIR", "STORED"];
+const PHYSICAL_STATUSES: EquipmentStatus[] = ["MISSING", "IN_REPAIR", "STORED", "AT_DEPOT"];
 
 export async function closeDeployment(tx: Tx, deploymentId: string) {
   const { count } = await tx.deployment.updateMany({

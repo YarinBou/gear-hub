@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftRight, Backpack, Boxes, CircleAlert, CircleCheck, History, Link2, PackagePlus } from "lucide-react";
+import { ArrowLeftRight, Backpack, Boxes, CircleAlert, CircleCheck, History, Link2, PackagePlus, Warehouse } from "lucide-react";
 import { companyContext } from "@/lib/context";
 import { ReadOnlyWhenClosed } from "@/components/deployment-gate";
 import { EQUIPMENT_STATUS_LABELS } from "@/lib/constants";
@@ -18,6 +18,7 @@ import { getSetsForCategory } from "@/lib/queries/sets";
 import { missingSummary, setStatus } from "@/lib/equipment-sets";
 import { formatDateTime, formatDaysAgo } from "@/lib/utils";
 import { BackLink } from "@/components/layout/back-link";
+import { equipmentItemHref, equipmentListHref, sanitizeListQuery } from "@/lib/equipment-nav";
 import { Serial } from "@/components/equipment/serial";
 import { EquipmentStatusBadge } from "@/components/equipment/status-badge";
 import { PlatoonBadge } from "@/components/platoon-badge";
@@ -38,9 +39,11 @@ import { ItemAttributes } from "./attributes-card";
 
 export const metadata: Metadata = { title: 'פריט צל"ם' };
 
-export default async function EquipmentItemPage({ params }: PageProps<"/equipment/[id]">) {
+export default async function EquipmentItemPage({ params, searchParams }: PageProps<"/equipment/[id]">) {
   const { user, deployment } = await companyContext();
   const { id } = await params;
+  const fromRaw = (await searchParams).from;
+  const from = sanitizeListQuery(Array.isArray(fromRaw) ? fromRaw[0] : fromRaw);
   const [item, soldiers, categories, platoons] = await Promise.all([
     getEquipmentItem(id),
     getSoldierOptions(),
@@ -57,7 +60,7 @@ export default async function EquipmentItemPage({ params }: PageProps<"/equipmen
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
-      <BackLink href="/equipment" label='חזרה לצל"ם' />
+      <BackLink href={equipmentListHref(from)} label={from ? "חזרה לרשימה המסוננת" : 'חזרה לצל"ם'} />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
@@ -96,12 +99,19 @@ export default async function EquipmentItemPage({ params }: PageProps<"/equipmen
         )}
       </div>
 
+      {item.status === "AT_DEPOT" && (
+        <div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
+          <Warehouse className="size-4 shrink-0" />
+          <span>הפריט שייך לפלוגה אך נמצא בימ&quot;ח — לא נמשך ואינו פעיל. בשיוך ללוחם הסטטוס יתעדכן אוטומטית ל&quot;אצל לוחם&quot;.</span>
+        </div>
+      )}
+
       {item.parent && (
         <div className="bg-accent/60 flex flex-wrap items-center gap-2 rounded-lg border px-4 py-3 text-sm">
           <Link2 className="size-4 shrink-0" />
           <span>
             רכיב של{" "}
-            <Link href={`/equipment/${item.parent.id}`} className="font-semibold hover:underline">
+            <Link href={equipmentItemHref(item.parent.id, from)} className="font-semibold hover:underline">
               {itemLabel(item.parent)}
             </Link>
             . השיוך והסטטוס מתעדכנים יחד עם הפריט הראשי.
@@ -133,7 +143,7 @@ export default async function EquipmentItemPage({ params }: PageProps<"/equipmen
               {item.parent ? (
                 <p className="text-muted-foreground text-sm">
                   לשינוי שיוך יש לעבור ל
-                  <Link href={`/equipment/${item.parent.id}`} className="text-primary font-medium hover:underline">
+                  <Link href={equipmentItemHref(item.parent.id, from)} className="text-primary font-medium hover:underline">
                     פריט הראשי
                   </Link>
                   , או לנתק את הרכיב.
@@ -203,6 +213,7 @@ export default async function EquipmentItemPage({ params }: PageProps<"/equipmen
                     parentHolder={item.assignedSoldier}
                     components={item.components}
                     candidates={candidates}
+                    from={from}
                   />
                 </ReadOnlyWhenClosed>
               </CardContent>

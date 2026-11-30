@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState, useTransition } from "react";
 import Link from "next/link";
+import { equipmentItemHref } from "@/lib/equipment-nav";
 import { AlertTriangle, CheckCircle2, Link2, Plus, ShieldCheck, Trash2, Unlink } from "lucide-react";
 import { Field } from "@/components/form-field";
 import { Serial } from "@/components/equipment/serial";
@@ -302,11 +303,13 @@ export function ComponentsEditor({
   parentHolder,
   components,
   candidates,
+  from,
 }: {
   itemId: string;
   parentHolder: { id: string; name: string } | null;
   components: ComponentRow[];
   candidates: Candidate[];
+  from?: string;
 }) {
   const [childId, setChildId] = useState("");
   const [pending, start] = useTransition();
@@ -338,7 +341,7 @@ export function ComponentsEditor({
         <ul className="divide-y rounded-lg border">
           {components.map((c) => (
             <li key={c.id} className="flex items-center gap-3 px-3 py-2 text-sm">
-              <Link href={`/equipment/${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:underline">
+              <Link href={equipmentItemHref(c.id, from)} className="flex min-w-0 flex-1 items-center gap-2 hover:underline">
                 <span className="font-medium">{c.category.name}</span>
                 <Serial value={c.serialNumber} />
               </Link>

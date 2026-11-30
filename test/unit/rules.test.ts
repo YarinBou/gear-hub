@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyMovement, ammoLevel, isLowStock } from "@/lib/ammo-rules";
-import { isStale, itemLabel, normalizeSerial, resolveStatus } from "@/lib/equipment-rules";
+import { isInactive, isStale, itemLabel, normalizeSerial, resolveStatus } from "@/lib/equipment-rules";
 import {
   checklistLines,
   defaultStatus,
@@ -48,6 +48,14 @@ describe("equipment: helpers", () => {
     expect(isStale({ status: "MISSING", lastVerifiedAt: null })).toBe(false);
     expect(isStale({ status: "IN_ARMORY", lastVerifiedAt: null })).toBe(true);
     expect(isStale({ status: "IN_ARMORY", lastVerifiedAt: new Date() })).toBe(false);
+  });
+  it("items at the depot (ימ\"ח) are inactive, never stale, and go 'with soldier' once handed out", () => {
+    expect(isInactive({ status: "AT_DEPOT" })).toBe(true);
+    expect(isInactive({ status: "IN_ARMORY" })).toBe(false);
+    expect(isStale({ status: "AT_DEPOT", lastVerifiedAt: null })).toBe(false);
+    expect(resolveStatus({ current: "AT_DEPOT", hasSoldier: true })).toEqual({ status: "WITH_SOLDIER" });
+    expect(resolveStatus({ current: "AT_DEPOT", hasSoldier: false })).toEqual({ status: "AT_DEPOT" });
+    expect(resolveStatus({ current: "IN_ARMORY", requested: "AT_DEPOT", hasSoldier: true })).toHaveProperty("error");
   });
 });
 

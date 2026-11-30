@@ -26,6 +26,7 @@ export const EQUIPMENT_STATUSES: EquipmentStatus[] = [
   "IN_REPAIR",
   "STORED",
   "MISSING",
+  "AT_DEPOT",
 ];
 
 export const EQUIPMENT_STATUS_LABELS: Record<EquipmentStatus, string> = {
@@ -34,6 +35,7 @@ export const EQUIPMENT_STATUS_LABELS: Record<EquipmentStatus, string> = {
   IN_REPAIR: "בתיקון",
   STORED: "מאופסן",
   MISSING: "חסר",
+  AT_DEPOT: 'בימ"ח',
 };
 
 export const AMMO_CATEGORY_LABELS: Record<AmmoCategory, string> = {
