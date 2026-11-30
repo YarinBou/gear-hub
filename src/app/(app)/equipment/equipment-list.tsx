@@ -16,9 +16,19 @@ import type { PlatoonRef } from "@/lib/platoons";
 import { isStale, itemLabel } from "@/lib/equipment-rules";
 import { cn, formatDaysAgo } from "@/lib/utils";
 import type { EquipmentListItem } from "@/lib/queries/equipment";
+import { equipmentItemHref } from "@/lib/equipment-nav";
 import { bulkSetPlatoon, bulkSetStatus, verifyEquipment, type BulkResult } from "./actions";
 
-export function EquipmentList({ items, platoons }: { items: EquipmentListItem[]; platoons: PlatoonRef[] }) {
+export function EquipmentList({
+  items,
+  platoons,
+  from,
+}: {
+  items: EquipmentListItem[];
+  platoons: PlatoonRef[];
+  /** Current list query, carried to item pages so "back" keeps the filters. */
+  from?: string;
+}) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<BulkResult | null>(null);
   const [pending, startTransition] = useTransition();
@@ -88,7 +98,7 @@ export function EquipmentList({ items, platoons }: { items: EquipmentListItem[];
                     onChange={() => toggle(i.id)}
                   />
                 </label>
-                <Link href={`/equipment/${i.id}`} className="min-w-0 flex-1 py-3">
+                <Link href={equipmentItemHref(i.id, from)} className="min-w-0 flex-1 py-3">
                   <p className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{i.category.name}</span>
                     <Serial value={i.serialNumber} className="text-muted-foreground text-sm" />
@@ -148,14 +158,14 @@ export function EquipmentList({ items, platoons }: { items: EquipmentListItem[];
                     />
                   </td>
                   <td className="px-3 py-2.5 font-medium">
-                    <Link href={`/equipment/${i.id}`} className="hover:underline">
+                    <Link href={equipmentItemHref(i.id, from)} className="hover:underline">
                       {i.category.name}
                     </Link>
                     <SetMarker item={i} className="ms-2" />
                     <AttributeTags tags={i.attributeTags} className="ms-2" />
                   </td>
                   <td className="px-3 py-2.5">
-                    <Link href={`/equipment/${i.id}`} className="hover:underline">
+                    <Link href={equipmentItemHref(i.id, from)} className="hover:underline">
                       <Serial value={i.serialNumber} />
                     </Link>
                   </td>

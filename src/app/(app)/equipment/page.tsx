@@ -12,6 +12,7 @@ import type { EquipmentStatus } from "@/generated/prisma/enums";
 import { EquipmentList } from "./equipment-list";
 import { ReadOnlyWhenClosed } from "@/components/deployment-gate";
 import { FilterBar } from "./filter-bar";
+import { listQueryFromParams } from "@/lib/equipment-nav";
 
 export const metadata: Metadata = { title: 'ניהול צל"ם' };
 
@@ -168,7 +169,7 @@ export default async function EquipmentPage({ searchParams }: PageProps<"/equipm
               : `${formatNumber(total)} פריטים`}
           </p>
           <ReadOnlyWhenClosed orNone>
-            <EquipmentList items={items} platoons={platoons.filter((p) => p.isActive)} />
+            <EquipmentList items={items} platoons={platoons.filter((p) => p.isActive)} from={listQueryFromParams(sp)} />
           </ReadOnlyWhenClosed>
           {pageCount > 1 && (
             <nav aria-label="עימוד" className="flex items-center justify-center gap-2">
