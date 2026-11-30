@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SoldierSelect } from "@/components/soldier-select";
+import { SearchSelect } from "@/components/search-select";
 import { EQUIPMENT_STATUSES, EQUIPMENT_STATUS_LABELS } from "@/lib/constants";
 import type { PlatoonRef } from "@/lib/platoons";
 import { MAX_BATCH_SERIALS } from "@/lib/validation/equipment";
@@ -50,23 +51,17 @@ export function NewEquipmentForm({
       noValidate
     >
       <Field id="categoryId" label="סוג פריט" error={err.categoryId} required>
-        <Select
+        <SearchSelect
           id="categoryId"
           name="categoryId"
+          options={categories}
           value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
+          onValueChange={setCategoryId}
+          placeholder="בחירת סוג…"
+          searchPlaceholder="חיפוש סוג פריט"
           required
           aria-invalid={!!err.categoryId}
-        >
-          <option value="" disabled>
-            בחירת סוג…
-          </option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
+        />
       </Field>
 
       {attributeDefs.length > 0 && (

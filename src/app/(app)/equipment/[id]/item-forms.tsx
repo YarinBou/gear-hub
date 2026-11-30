@@ -11,6 +11,7 @@ import { SoldierSelect } from "@/components/soldier-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { SearchSelect } from "@/components/search-select";
 import { EQUIPMENT_STATUSES, EQUIPMENT_STATUS_LABELS } from "@/lib/constants";
 import { itemLabel } from "@/lib/equipment-rules";
 import { cn } from "@/lib/utils";
@@ -158,13 +159,13 @@ export function DetailsForm({
       <Feedback state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="categoryId" label="סוג פריט" error={err.categoryId} required>
-          <Select id="categoryId" name="categoryId" defaultValue={current.categoryId}>
-            {cats.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
+          <SearchSelect
+            id="categoryId"
+            name="categoryId"
+            options={cats}
+            defaultValue={current.categoryId}
+            searchPlaceholder="חיפוש סוג פריט"
+          />
         </Field>
         <Field
           id="serialNumber"
